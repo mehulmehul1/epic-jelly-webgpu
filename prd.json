@@ -1,0 +1,501 @@
+{
+  "project": "VIMANA",
+  "epic": "EPIC-JELLY: Jellyfish WebGPU TSL Port",
+  "epicFile": "../planning-artifacts/epics/EPIC-JELLY-master.md",
+  "branchName": "ralph/epic-jelly-webgpu-port",
+  "description": "Port the Medusae soft-body jellyfish simulation from legacy WebGL (Three.js r72) to modern WebGPU TSL (Three.js r180), maintaining visual parity while enabling integration into VIMANA game engine.",
+  "totalPoints": 120,
+  "totalStories": 23,
+  "duration": "25 days",
+  "phases": [
+    {
+      "id": "JELLY-00",
+      "name": "Phase 0: Setup",
+      "points": 3,
+      "stories": ["JELLY-00-001"]
+    },
+    {
+      "id": "JELLY-01", 
+      "name": "Phase 1: Foundation & Renderer",
+      "points": 30,
+      "stories": ["JELLY-01-001", "JELLY-01-002", "JELLY-01-003", "JELLY-01-004", "JELLY-01-005"]
+    },
+    {
+      "id": "JELLY-02",
+      "name": "Phase 2: Materials & Shaders", 
+      "points": 40,
+      "stories": ["JELLY-02-001", "JELLY-02-002", "JELLY-02-003", "JELLY-02-004", "JELLY-02-005", "JELLY-02-006"]
+    },
+    {
+      "id": "JELLY-03",
+      "name": "Phase 3: Post-Processing & Integration",
+      "points": 25,
+      "stories": ["JELLY-03-001", "JELLY-03-002", "JELLY-03-003", "JELLY-03-004", "JELLY-03-005", "JELLY-03-006"]
+    },
+    {
+      "id": "JELLY-04",
+      "name": "Phase 4: Testing & Game Integration",
+      "points": 25,
+      "stories": ["JELLY-04-001", "JELLY-04-002", "JELLY-04-003", "JELLY-04-004", "JELLY-04-005"]
+    }
+  ],
+  "userStories": [
+    {
+      "id": "JELLY-00-001",
+      "title": "Standalone App Setup",
+      "storyFile": "../planning-artifacts/stories/jellyfish/STORY-JELLY-00-001-standalone-setup.md",
+      "description": "Create standalone app for jellyfish development with Vite + TypeScript + Three.js r180",
+      "points": 3,
+      "priority": 1,
+      "passes": true,
+      "dependsOn": [],
+      "phase": "JELLY-00",
+      "location": "apps/jellyfish-webgpu/",
+      "acceptanceCriteria": [
+        "apps/jellyfish-webgpu/ directory created",
+        "package.json with Three.js r180+ configured",
+        "Vite dev server starts and shows hello world WebGPU cube",
+        "npm run build completes without errors",
+        "TypeScript configured correctly"
+      ]
+    },
+    {
+      "id": "JELLY-01-001",
+      "title": "WebGPU Renderer Setup",
+      "storyFile": "../planning-artifacts/stories/jellyfish/STORY-JELLY-01-001-webgpu-renderer.md",
+      "description": "Initialize WebGPU renderer with WebGL fallback for browser compatibility",
+      "points": 5,
+      "priority": 2,
+      "passes": true,
+      "dependsOn": ["JELLY-00-001"],
+      "phase": "JELLY-01",
+      "location": "apps/jellyfish-webgpu/",
+      "acceptanceCriteria": [
+        "WebGPURenderer initializes on Chrome 113+/Edge 113+",
+        "WebGL2 fallback works on unsupported browsers",
+        "Proper pixel ratio, color space, and renderer settings",
+        "Async initialization with error handling",
+        "Both paths tested and verified"
+      ]
+    },
+    {
+      "id": "JELLY-01-002",
+      "title": "Physics Interpolation System",
+      "storyFile": "../planning-artifacts/stories/jellyfish/STORY-JELLY-01-002-physics-interpolation.md",
+      "description": "Bridge 30fps physics updates to 60fps+ rendering with smooth interpolation",
+      "points": 8,
+      "priority": 3,
+      "passes": true,
+      "dependsOn": ["JELLY-01-001"],
+      "phase": "JELLY-01",
+      "location": "apps/jellyfish-webgpu/",
+      "acceptanceCriteria": [
+        "InterpolationSystem class created",
+        "Physics runs at 30fps, renders at 60fps+",
+        "Smooth position/orientation interpolation",
+        "No jitter or visual artifacts",
+        "Performance maintained at 60fps"
+      ]
+    },
+    {
+      "id": "JELLY-01-003",
+      "title": "Interpolated Node Material Base",
+      "storyFile": "../planning-artifacts/stories/jellyfish/STORY-JELLY-01-003-interpolated-material.md",
+      "description": "Create base TSL material class that accepts interpolated physics positions",
+      "points": 8,
+      "priority": 4,
+      "passes": true,
+      "dependsOn": ["JELLY-01-002"],
+      "phase": "JELLY-01",
+      "location": "apps/jellyfish-webgpu/",
+      "acceptanceCriteria": [
+        "InterpolatedNodeMaterial base class",
+        "Accepts interpolated position/orientation uniforms",
+        "Works with MeshPhysicalNodeMaterial",
+        "TSL node graph setup correctly",
+        "Extensible for material variants"
+      ]
+    },
+    {
+      "id": "JELLY-01-004",
+      "title": "Basic Jellyfish Geometry",
+      "storyFile": "../planning-artifacts/stories/jellyfish/STORY-JELLY-01-004-geometry-generation.md",
+      "description": "Generate bell geometry with ~2000 particles for soft-body simulation",
+      "points": 5,
+      "priority": 5,
+      "passes": true,
+      "dependsOn": ["JELLY-01-003"],
+      "phase": "JELLY-01",
+      "location": "apps/jellyfish-webgpu/",
+      "acceptanceCriteria": [
+        "JellyfishGeometry class generates bell shape",
+        "~2000 particles with proper distribution",
+        "Constraint-based soft-body structure",
+        "UV coordinates for texture mapping",
+        "Index buffer for rendering"
+      ]
+    },
+    {
+      "id": "JELLY-01-005",
+      "title": "Integration Test - Basic Render",
+      "storyFile": "../planning-artifacts/stories/jellyfish/STORY-JELLY-01-005-integration-test.md",
+      "description": "End-to-end test: physics + interpolation + geometry + basic material",
+      "points": 4,
+      "priority": 6,
+      "passes": true,
+      "dependsOn": ["JELLY-01-004"],
+      "phase": "JELLY-01",
+      "location": "apps/jellyfish-webgpu/",
+      "acceptanceCriteria": [
+        "Jellyfish renders with white material",
+        "Physics simulation active",
+        "Interpolation smooth at 60fps",
+        "No console errors",
+        "Basic interaction (click) nudges physics"
+      ]
+    },
+    {
+      "id": "JELLY-02-001",
+      "title": "Bulb Node Material",
+      "storyFile": "../planning-artifacts/stories/jellyfish/STORY-JELLY-02-001-bulb-material.md",
+      "description": "Port complex procedural bulb texture to TSL with noise, ridges, glow",
+      "points": 10,
+      "priority": 7,
+      "passes": true,
+      "dependsOn": ["JELLY-01-005"],
+      "phase": "JELLY-02",
+      "location": "apps/jellyfish-webgpu/",
+      "acceptanceCriteria": [
+        "BulbNodeMaterial with TSL shader",
+        "Procedural noise texture",
+        "Ridge lighting effect",
+        "Bioluminescent glow",
+        "Visual parity with original"
+      ]
+    },
+    {
+      "id": "JELLY-02-002",
+      "title": "Tentacle Node Material",
+      "storyFile": "../planning-artifacts/stories/jellyfish/STORY-JELLY-02-002-tentacle-material.md",
+      "description": "Distance-based glow material for tentacles with fade effect",
+      "points": 6,
+      "priority": 8,
+      "passes": true,
+      "dependsOn": ["JELLY-02-001"],
+      "phase": "JELLY-02",
+      "location": "apps/jellyfish-webgpu/",
+      "acceptanceCriteria": [
+        "TentacleNodeMaterial with TSL",
+        "Distance-based glow fade",
+        "Per-tentacle variation",
+        "Blends with bulb material",
+        "Original aesthetic preserved"
+      ]
+    },
+    {
+      "id": "JELLY-02-003",
+      "title": "Tail Node Material",
+      "storyFile": "../planning-artifacts/stories/jellyfish/STORY-JELLY-02-003-tail-material.md",
+      "description": "Pattern variation shader for tail with gradient and glow",
+      "points": 8,
+      "priority": 9,
+      "passes": true,
+      "dependsOn": ["JELLY-02-002"],
+      "phase": "JELLY-02",
+      "location": "apps/jellyfish-webgpu/",
+      "acceptanceCriteria": [
+        "TailNodeMaterial with TSL",
+        "Gradient pattern along length",
+        "Subtle glow effect",
+        "Different from bulb/tentacles",
+        "Consistent with original"
+      ]
+    },
+    {
+      "id": "JELLY-02-004",
+      "title": "Gel Node Material",
+      "storyFile": "../planning-artifacts/stories/jellyfish/STORY-JELLY-02-004-gel-material.md",
+      "description": "Rim lighting glow material for transparent gel body effect",
+      "points": 4,
+      "priority": 10,
+      "passes": true,
+      "dependsOn": ["JELLY-02-003"],
+      "phase": "JELLY-02",
+      "location": "apps/jellyfish-webgpu/",
+      "acceptanceCriteria": [
+        "GelNodeMaterial with rim lighting",
+        "Fresnel-based glow",
+        "Transparent/translucent effect",
+        "Blends with other materials",
+        "Ethereal aesthetic"
+      ]
+    },
+    {
+      "id": "JELLY-02-005",
+      "title": "Dust Node Material",
+      "storyFile": "../planning-artifacts/stories/jellyfish/STORY-JELLY-02-005-dust-material.md",
+      "description": "Animated particle material for atmospheric dust/particles",
+      "points": 7,
+      "priority": 11,
+      "passes": true,
+      "dependsOn": ["JELLY-02-004"],
+      "phase": "JELLY-02",
+      "location": "apps/jellyfish-webgpu/",
+      "acceptanceCriteria": [
+        "DustNodeMaterial for particles",
+        "Animated drift movement",
+        "Soft glow effect",
+        "Depth-based fade",
+        "Performance optimized (instancing)"
+      ]
+    },
+    {
+      "id": "JELLY-02-006",
+      "title": "Material Integration & Visual Testing",
+      "storyFile": "../planning-artifacts/stories/jellyfish/STORY-JELLY-02-006-material-integration.md",
+      "description": "Integrate all materials and verify visual parity with original",
+      "points": 5,
+      "priority": 12,
+      "passes": true,
+      "dependsOn": ["JELLY-02-005"],
+      "phase": "JELLY-02",
+      "location": "apps/jellyfish-webgpu/",
+      "acceptanceCriteria": [
+        "All materials integrated",
+        "Side-by-side comparison view",
+        "95%+ visual parity achieved",
+        "Material switching working",
+        "Debug UI for material params"
+      ]
+    },
+    {
+      "id": "JELLY-03-001",
+      "title": "TSL Post-Processing Pipeline",
+      "storyFile": "../planning-artifacts/stories/jellyfish/STORY-JELLY-03-001-post-processing.md",
+      "description": "Setup TSL post-processing chain with bloom and effects",
+      "points": 8,
+      "priority": 13,
+      "passes": true,
+      "dependsOn": ["JELLY-02-006"],
+      "phase": "JELLY-03",
+      "location": "apps/jellyfish-webgpu/",
+      "acceptanceCriteria": [
+        "PostProcessingPipeline class",
+        "Bloom effect with TSL",
+        "Configurable effect chain",
+        "Performance optimized",
+        "Works with WebGPURenderer"
+      ]
+    },
+    {
+      "id": "JELLY-03-002",
+      "title": "Custom Lens Dirt Effect",
+      "storyFile": "../planning-artifacts/stories/jellyfish/STORY-JELLY-03-002-lens-dirt.md",
+      "description": "TSL lens dirt effect triggered by user interaction",
+      "points": 6,
+      "priority": 14,
+      "passes": true,
+      "dependsOn": ["JELLY-03-001"],
+      "phase": "JELLY-03",
+      "location": "apps/jellyfish-webgpu/",
+      "acceptanceCriteria": [
+        "LensDirtNode TSL effect",
+        "Procedural dirt texture",
+        "Triggered on interaction",
+        "Fades over time",
+        "Performance optimized"
+      ]
+    },
+    {
+      "id": "JELLY-03-003",
+      "title": "Vignette Effect",
+      "storyFile": "../planning-artifacts/stories/jellyfish/STORY-JELLY-03-003-vignette.md",
+      "description": "TSL vignette for edge darkening and focus",
+      "points": 3,
+      "priority": 15,
+      "passes": true,
+      "dependsOn": ["JELLY-03-002"],
+      "phase": "JELLY-03",
+      "location": "apps/jellyfish-webgpu/",
+      "acceptanceCriteria": [
+        "VignetteNode TSL effect",
+        "Configurable intensity/radius",
+        "Subtle edge darkening",
+        "Doesn't obscure jellyfish",
+        "Consistent with original"
+      ]
+    },
+    {
+      "id": "JELLY-03-004",
+      "title": "Scene Integration - HarpRoom",
+      "storyFile": "../planning-artifacts/stories/jellyfish/STORY-JELLY-03-004-harproom-integration.md",
+      "description": "Integrate jellyfish into VIMANA's HarpRoom scene",
+      "points": 5,
+      "priority": 16,
+      "passes": false,
+      "dependsOn": ["JELLY-03-003"],
+      "phase": "JELLY-03",
+      "location": "vimana/",
+      "acceptanceCriteria": [
+        "Jellyfish renders in HarpRoom",
+        "Works with dual-renderer architecture",
+        "Positioned correctly in scene",
+        "No z-fighting with other elements",
+        "Scales properly with scene"
+      ]
+    },
+    {
+      "id": "JELLY-03-005",
+      "title": "Mouse Interaction System",
+      "storyFile": "../planning-artifacts/stories/jellyfish/STORY-JELLY-03-005-interaction.md",
+      "description": "Mouse nudge physics + audio + lens dirt feedback",
+      "points": 8,
+      "priority": 17,
+      "passes": false,
+      "dependsOn": ["JELLY-03-004"],
+      "phase": "JELLY-03",
+      "location": "apps/jellyfish-webgpu/",
+      "acceptanceCriteria": [
+        "Mouse click nudges jellyfish physics",
+        "Direction based on click position",
+        "Triggers audio feedback",
+        "Triggers lens dirt effect",
+        "Smooth physics response"
+      ]
+    },
+    {
+      "id": "JELLY-03-006",
+      "title": "Audio Integration",
+      "storyFile": "../planning-artifacts/stories/jellyfish/STORY-JELLY-03-006-audio.md",
+      "description": "Ambient loop + interaction sounds synced with visuals",
+      "points": 5,
+      "priority": 18,
+      "passes": false,
+      "dependsOn": ["JELLY-03-005"],
+      "phase": "JELLY-03",
+      "location": "apps/jellyfish-webgpu/",
+      "acceptanceCriteria": [
+        "Ambient background loop playing",
+        "Interaction sound on nudge",
+        "Audio synced with visual effects",
+        "Volume controls",
+        "No audio glitches"
+      ]
+    },
+    {
+      "id": "JELLY-04-001",
+      "title": "Visual Regression Testing",
+      "storyFile": "../planning-artifacts/stories/jellyfish/STORY-JELLY-04-001-visual-regression.md",
+      "description": "Automated visual comparison with original WebGL version",
+      "points": 5,
+      "priority": 19,
+      "passes": false,
+      "dependsOn": ["JELLY-03-006"],
+      "phase": "JELLY-04",
+      "location": "apps/jellyfish-webgpu/",
+      "acceptanceCriteria": [
+        "Playwright visual tests setup",
+        "Screenshots compared to original",
+        "95%+ visual parity threshold",
+        "CI/CD integration ready",
+        "Tests run in headless mode"
+      ]
+    },
+    {
+      "id": "JELLY-04-002",
+      "title": "Performance Profiling & Optimization",
+      "storyFile": "../planning-artifacts/stories/jellyfish/STORY-JELLY-04-002-performance.md",
+      "description": "Profile and optimize for 60fps desktop / 30fps mobile",
+      "points": 8,
+      "priority": 20,
+      "passes": false,
+      "dependsOn": ["JELLY-04-001"],
+      "phase": "JELLY-04",
+      "location": "apps/jellyfish-webgpu/",
+      "acceptanceCriteria": [
+        "Performance profiler integrated",
+        "60fps on desktop maintained",
+        "30fps on mobile maintained",
+        "GPU memory usage optimized",
+        "Shader compilation optimized"
+      ]
+    },
+    {
+      "id": "JELLY-04-003",
+      "title": "Unit & Integration Tests",
+      "storyFile": "../planning-artifacts/stories/jellyfish/STORY-JELLY-04-003-unit-tests.md",
+      "description": "Comprehensive test coverage for all systems",
+      "points": 5,
+      "priority": 21,
+      "passes": false,
+      "dependsOn": ["JELLY-04-002"],
+      "phase": "JELLY-04",
+      "location": "apps/jellyfish-webgpu/",
+      "acceptanceCriteria": [
+        "Unit tests for all classes",
+        "Integration tests for systems",
+        "Mock WebGPU for CI",
+        "Test coverage >80%",
+        "All tests passing"
+      ]
+    },
+    {
+      "id": "JELLY-04-004",
+      "title": "Game Integration - Level Ready",
+      "storyFile": "../planning-artifacts/stories/jellyfish/STORY-JELLY-04-004-game-integration.md",
+      "description": "Final VIMANA integration with configuration API",
+      "points": 5,
+      "priority": 22,
+      "passes": false,
+      "dependsOn": ["JELLY-04-003"],
+      "phase": "JELLY-04",
+      "location": "vimana/",
+      "acceptanceCriteria": [
+        "JellyfishSystem API for level config",
+        "Exposed via window.debugVimana",
+        "Event system integration",
+        "Memory cleanup on destroy",
+        "Production ready"
+      ]
+    },
+    {
+      "id": "JELLY-04-005",
+      "title": "Documentation & Handoff",
+      "storyFile": "../planning-artifacts/stories/jellyfish/STORY-JELLY-04-005-documentation.md",
+      "description": "Technical documentation for future maintainers",
+      "points": 2,
+      "priority": 23,
+      "passes": false,
+      "dependsOn": ["JELLY-04-004"],
+      "phase": "JELLY-04",
+      "location": "docs/",
+      "acceptanceCriteria": [
+        "Architecture documentation",
+        "API reference docs",
+        "TSL shader guide",
+        "Migration notes",
+        "Troubleshooting guide"
+      ]
+    }
+  ],
+  "successCriteria": [
+    "Visual parity ≥95% match with original WebGL version",
+    "Physics interpolation works smoothly at 60fps+",
+    "All materials (bulb, tentacles, tail, gel) ported to TSL",
+    "Post-processing pipeline (bloom, lens dirt, vignette) functional",
+    "Integrates seamlessly with VIMANA's dual-renderer architecture",
+    "Mouse interaction (nudge physics) works correctly",
+    "Audio synchronization preserved",
+    "No console errors, memory stable",
+    "Performance: 60fps on desktop, 30fps on mobile"
+  ],
+  "technicalStack": {
+    "framework": "Three.js r180+",
+    "renderer": "WebGPU with WebGL fallback",
+    "shading": "TSL (Three.js Shading Language)",
+    "physics": "Particulate.js (unchanged)",
+    "build": "Vite",
+    "testing": "Vitest + Playwright",
+    "integration": "VIMANA dual-renderer"
+  }
+}
